@@ -14,7 +14,7 @@
 ## 🌿 Sobre mim
 
 - 💼 **Sócio da JOTA5**, parceira oficial da **GoTo**, desde 2021. Cuido da implantação, do treinamento e do suporte de telefonia em nuvem (**GoTo Connect**, VoIP e PABX) para empresas.
-- 💬 Desenvolvo o **JOTA5 Chat**, uma plataforma SaaS de atendimento omnichannel que já roda em produção com clientes reais.
+- 💬 Desenvolvo o **[JOTA5 Chat](https://jota5.com.br/jota5chat/)**, uma plataforma SaaS de atendimento omnichannel que já roda em produção com clientes reais.
 - 🎓 Estudante de **Análise e Desenvolvimento de Sistemas** na **FATEC Rubens Lara**.
 - 📍 **Santos, SP – Brasil** · 🗣️ Português nativo, inglês fluente.
 - ⚡ Gosto de sistemas que resolvem problemas reais de empresas: atendimento, comunicação e organização.
@@ -60,6 +60,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0d1117?style=for-the-badge&logo=postgresql&logoColor=32a83a)
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-0d1117?style=for-the-badge&logo=socketdotio&logoColor=32a83a)
 ![Vitest](https://img.shields.io/badge/Vitest-0d1117?style=for-the-badge&logo=vitest&logoColor=32a83a)
+
+<br/>
+
+<a href="https://jota5.com.br/jota5chat/"><img src="https://img.shields.io/badge/Conhe%C3%A7a%20o%20JOTA5%20Chat%20%E2%86%92-32a83a?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Conheça o JOTA5 Chat"/></a>
 
 <sub>🔒 Repositório privado · projeto comercial em produção</sub>
 
