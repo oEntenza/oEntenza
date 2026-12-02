@@ -69,23 +69,6 @@
 
 ## 📂 Outros projetos
 
-<div align="center">
-
-<a href="https://github.com/oEntenza/KJ-Finance">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=oEntenza&repo=KJ-Finance&hide_border=true&bg_color=0d1117&title_color=32a83a&icon_color=32a83a&text_color=c9d1d9&description_lines_count=3" />
-</a>
-<a href="https://github.com/oEntenza/omega-telecom">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=oEntenza&repo=omega-telecom&hide_border=true&bg_color=0d1117&title_color=32a83a&icon_color=32a83a&text_color=c9d1d9&description_lines_count=3" />
-</a>
-<a href="https://github.com/oEntenza/ProjetoCRUD">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=oEntenza&repo=ProjetoCRUD&hide_border=true&bg_color=0d1117&title_color=32a83a&icon_color=32a83a&text_color=c9d1d9" />
-</a>
-<a href="https://github.com/oEntenza/ArquiteturaMVC">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=oEntenza&repo=ArquiteturaMVC&hide_border=true&bg_color=0d1117&title_color=32a83a&icon_color=32a83a&text_color=c9d1d9" />
-</a>
-
-</div>
-
 | Projeto | Sobre | Stack |
 |---|---|---|
 | 💰 **[K&J Finance](https://github.com/oEntenza/KJ-Finance)** | Controle financeiro pessoal full stack: login com JWT, dashboard, gráficos de análise, importação de planilhas `.xlsx` e temas claro/escuro. Feito em dupla com Kailane Rodrigues. | React · TypeScript · Fastify · Prisma · PostgreSQL |
@@ -120,14 +103,16 @@
 
 <div align="center">
 
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=oEntenza&show_icons=true&hide_border=true&bg_color=0d1117&title_color=32a83a&icon_color=32a83a&text_color=c9d1d9&locale=pt-br&rank_icon=github"/>
-<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=oEntenza&layout=compact&hide_border=true&bg_color=0d1117&title_color=32a83a&text_color=c9d1d9&langs_count=6&locale=pt-br"/>
+<img src="https://streak-stats.demolab.com?user=oEntenza&hide_border=true&background=0d1117&ring=32a83a&fire=32a83a&currStreakLabel=32a83a&sideLabels=c9d1d9&currStreakNum=ffffff&sideNums=ffffff&dates=8b949e&stroke=1f7a2e&locale=pt_BR"/>
 
-<img height="165" src="https://streak-stats.demolab.com?user=oEntenza&hide_border=true&background=0d1117&ring=32a83a&fire=32a83a&currStreakLabel=32a83a&sideLabels=c9d1d9&currStreakNum=ffffff&sideNums=ffffff&dates=8b949e&stroke=1f7a2e&locale=pt_BR"/>
+<br/><br/>
 
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=oEntenza&hide_border=true&bg_color=0d1117&color=c9d1d9&line=32a83a&point=ffffff&area=true&area_color=32a83a&title_color=32a83a&custom_title=Contribuições%20nos%20últimos%2030%20dias"/>
-
-<sub>As estatísticas contam só repositórios públicos.</sub>
+<!-- A cobrinha é gerada pelo arquivo .github/workflows/snake.yml deste repositório -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/oEntenza/oEntenza/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/oEntenza/oEntenza/output/github-snake.svg" />
+  <img alt="Cobrinha comendo as contribuições" src="https://raw.githubusercontent.com/oEntenza/oEntenza/output/github-snake-dark.svg" />
+</picture>
 
 </div>
 
@@ -138,9 +123,10 @@
 <div align="center">
 
 <a href="https://github.com/oEntenza"><img src="https://img.shields.io/badge/GitHub-0d1117?style=for-the-badge&logo=github&logoColor=32a83a"/></a>
-<a href="https://www.linkedin.com/in/victor-entenza-b56957248/"><img src="https://img.shields.io/badge/LinkedIn-0d1117?style=for-the-badge&logo=linkedin&logoColor=32a83a"/></a>
-<a href="mailto:joao.victor.entenza@gmail.com"><img src="https://img.shields.io/badge/E--mail-0d1117?style=for-the-badge&logo=gmail&logoColor=32a83a"/></a>
-
+<!-- Descomente e preencha para ativar:
+<a href="https://www.linkedin.com/in/SEU_USUARIO"><img src="https://img.shields.io/badge/LinkedIn-0d1117?style=for-the-badge&logo=linkedin&logoColor=32a83a"/></a>
+<a href="mailto:SEU_EMAIL"><img src="https://img.shields.io/badge/E--mail-0d1117?style=for-the-badge&logo=gmail&logoColor=32a83a"/></a>
+-->
 
 <br/><br/>
 
