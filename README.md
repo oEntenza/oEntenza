@@ -64,8 +64,9 @@
 <br/>
 
 <a href="https://jota5.com.br/jota5chat/"><img src="https://img.shields.io/badge/Conhe%C3%A7a%20o%20JOTA5%20Chat%20%E2%86%92-32a83a?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Conheça o JOTA5 Chat"/></a>
+<a href="https://github.com/oEntenza/jota5-chat"><img src="https://img.shields.io/badge/Ver%20a%20vitrine%20no%20GitHub-0d1117?style=for-the-badge&logo=github&logoColor=32a83a" alt="Ver a vitrine no GitHub"/></a>
 
-<sub>🔒 Repositório privado · projeto comercial em produção</sub>
+<sub>🔒 Código privado · projeto comercial em produção · a vitrine mostra telas, arquitetura e recursos</sub>
 
 </div>
 
@@ -75,11 +76,12 @@
 
 | Projeto | Sobre | Stack |
 |---|---|---|
+| 🌐 **[Site da JOTA5](https://jota5.com.br)** · [repositório](https://github.com/oEntenza/jota5-site) | Site da JOTA5 feito à mão, sem framework e sem bibliotecas. Tem uma central simulada ao vivo, uma calculadora de prejuízo por segmento, um globo de ligações em canvas, um player de vídeo próprio e cookies conforme a LGPD. | HTML · CSS · JavaScript · Cloudflare |
 | 💰 **[K&J Finance](https://github.com/oEntenza/KJ-Finance)** | Controle financeiro pessoal full stack: login com JWT, dashboard, gráficos de análise, importação de planilhas `.xlsx` e temas claro/escuro. Feito em dupla com Kailane Rodrigues. | React · TypeScript · Fastify · Prisma · PostgreSQL |
 | 📡 **[Ômega Telecom](https://oentenza.github.io/omega-telecom/)** | Site institucional de uma consultoria em telecom (VoIP, PABX em nuvem e IoT), publicado no GitHub Pages. | HTML · CSS |
 | ☕ **[ProjetoCRUD](https://github.com/oEntenza/ProjetoCRUD)** · **[ArquiteturaMVC](https://github.com/oEntenza/ArquiteturaMVC)** | Aplicações em Spring Boot feitas na faculdade, com CRUD e arquitetura MVC. | Java · Spring Boot |
 | 🧩 **[FacadeEX](https://github.com/oEntenza/FacadeEX)** · **[SingletonEX](https://github.com/oEntenza/SingletonEX)** | Exemplos de padrões de projeto. | Java |
-| 🌐 **Sites para empresas** | Criação e redesign de sites institucionais para empresas da Baixada Santista (escritório de advocacia, turismo, restaurante e construção). | HTML · CSS · JavaScript |
+| 🏢 **Sites para empresas** | Criação e redesign de sites institucionais para empresas da Baixada Santista (escritório de advocacia, turismo, restaurante e construção). | HTML · CSS · JavaScript |
 
 ---
 
