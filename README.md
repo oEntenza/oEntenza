@@ -123,10 +123,9 @@
 <div align="center">
 
 <a href="https://github.com/oEntenza"><img src="https://img.shields.io/badge/GitHub-0d1117?style=for-the-badge&logo=github&logoColor=32a83a"/></a>
-<!-- Descomente e preencha para ativar:
-<a href="https://www.linkedin.com/in/SEU_USUARIO"><img src="https://img.shields.io/badge/LinkedIn-0d1117?style=for-the-badge&logo=linkedin&logoColor=32a83a"/></a>
-<a href="mailto:SEU_EMAIL"><img src="https://img.shields.io/badge/E--mail-0d1117?style=for-the-badge&logo=gmail&logoColor=32a83a"/></a>
--->
+<a href="https://www.linkedin.com/in/victor-entenza-b56957248/"><img src="https://img.shields.io/badge/LinkedIn-0d1117?style=for-the-badge&logo=linkedin&logoColor=32a83a"/></a>
+<a href="mailto:joao.victor.entenza@gmail.com"><img src="https://img.shields.io/badge/E--mail-0d1117?style=for-the-badge&logo=gmail&logoColor=32a83a"/></a>
+
 
 <br/><br/>
 
