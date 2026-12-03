@@ -122,49 +122,63 @@ def desenhar(dias, hoje, est):
     out.append(texto(930, 410, 17, f"atualizado em {fmt(hoje)}", "VT", SUAVE, "end", sombra=False))
     return "".join(out)
 
-def cobrinha(dias, hoje, inicio, x0, passo, y0, linha, segundos_por_casa=0.09, tamanho=6):
-    """Cobrinha em ASCII que percorre o mapa em zigue-zague e come as casas com contribuição."""
-    casas = []
+def cobrinha(dias, hoje, inicio, x0, passo, y0, linha, segundos_por_casa=0.11, tamanho=6):
+    """Cobrinha em ASCII que entra pela esquerda, vai de commit em commit pelo mapa e come cada um."""
+    alvos = []
     for w in range(53):
-        ordem = range(7) if w % 2 == 0 else range(6, -1, -1)
-        for d in ordem:
+        for d in range(7):
             dia = inicio + timedelta(weeks=w, days=d)
-            if dia <= hoje:
-                casas.append((x0 + w * passo, y0 + d * linha - 5, dia))
-    if len(casas) < 2:
-        return ""
-    T = len(casas) * segundos_por_casa
-    caminho = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y, _ in casas)
+            if dia <= hoje and dias.get(dia, (0, 0))[1] > 0:
+                alvos.append((w, d, dia))
+    # caminho em passos de uma casa: anda na linha até a coluna do alvo e depois sobe/desce até ele
+    col, lin = -tamanho - 1, 3
+    pontos, comidos = [(col, lin)], []
+    for w, d, dia in alvos:
+        while col != w:
+            col += 1 if w > col else -1; pontos.append((col, lin))
+        while lin != d:
+            lin += 1 if d > lin else -1; pontos.append((col, lin))
+        comidos.append((len(pontos) - 1, w, d, dia))
+    for _ in range(53 - col + tamanho + 1):                   # sai pela direita
+        col += 1; pontos.append((col, lin))
+    xy = [(x0 + c * passo, y0 + l * linha - 5) for c, l in pontos]
+    # tempo proporcional à distância, para a velocidade ficar constante
+    dist = [0.0]
+    for (a, b), (c, d_) in zip(xy, xy[1:]):
+        dist.append(dist[-1] + abs(c - a) + abs(d_ - b))
+    total = dist[-1] or 1
+    T = (len(pontos) - 1) * segundos_por_casa
+    caminho = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in xy)
     out, css = [], []
-    # casas comidas: somem quando a cabeça passa e voltam no fim da volta
-    for i, (x, y, dia) in enumerate(casas):
-        n, nv = dias.get(dia, (0, 0))
-        if nv == 0:
-            continue
-        p = 100 * i / len(casas)
-        css.append(f"@keyframes cm{i}{{0%,{p:.2f}%{{opacity:1}}{p + .05:.2f}%,99.8%{{opacity:0}}100%{{opacity:1}}}}"
-                   f".cm{i}{{animation:cm{i} {T:.2f}s linear infinite}}")
-        out.append(f'<rect x="{x-7:.1f}" y="{y-8:.1f}" width="14" height="16" fill="#04241a" class="cm{i}"/>'
-                   f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono cm{i}" fill="{COR[nv]}" text-anchor="middle">{esc(CHAR[nv])}</text>')
-    # corpo: cada gomo segue a cabeça com um atraso de uma casa
+    for i, (idx, w, d, dia) in enumerate(comidos):
+        n, nv = dias[dia]
+        p = 100 * dist[idx] / total
+        x, y = xy[idx]
+        # depois que a cabeça passa, uma "tampa" com o ponto vazio cobre a casa até o fim da volta
+        css.append(f"@keyframes cm{i}{{0%,{p:.2f}%{{opacity:0}}{min(p + .05, 99.7):.2f}%,99.8%{{opacity:1}}100%{{opacity:0}}}}"
+                   f".cm{i}{{opacity:0;animation:cm{i} {T:.2f}s linear infinite}}")
+        out.append(f'<g class="cm{i}"><rect x="{x-7:.1f}" y="{y-9:.1f}" width="14" height="17" fill="#052a1b"/>'
+                   f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono" fill="{COR[0]}" text-anchor="middle">{esc(CHAR[0])}</text></g>')
     gomos = [("O", "#eafff1")] + [("o", "#9ff5bd")] * (tamanho - 2) + [(".", "#3ccf7a")]
-    dt = T / len(casas)
+    dt = T / (len(pontos) - 1)
+    clip = '<clipPath id="trilha"><rect x="60" y="246" width="880" height="134"/></clipPath>'
+    corpo = []
     for k in reversed(range(len(gomos))):
         ch, cor = gomos[k]
-        inicio_s = -(T - k * dt) if k else 0
-        out.append(f'<g><rect x="-7" y="-9" width="14" height="17" rx="3" fill="#031c11"/>'
-                   f'<text x="0" y="6" font-size="21" class="ff-VT" fill="{cor}" text-anchor="middle">{ch}</text>'
-                   f'<animateMotion dur="{T:.2f}s" begin="{inicio_s:.2f}s" repeatCount="indefinite" path="{caminho}"/></g>')
-    return f'<style>{"".join(css)}</style>' + "".join(out)
+        corpo.append(f'<g><rect x="-7" y="-9" width="14" height="17" rx="3" fill="#031c11"/>'
+                     f'<text x="0" y="6" font-size="21" class="ff-VT" fill="{cor}" text-anchor="middle">{ch}</text>'
+                     f'<animateMotion dur="{T:.2f}s" begin="{-(T - k * dt) if k else 0:.2f}s" repeatCount="indefinite" path="{caminho}"/></g>')
+    return f'<style>{"".join(css)}</style>{clip}' + "".join(out) + f'<g clip-path="url(#trilha)">{"".join(corpo)}</g>'
 
 def aplicar(svg, dados_svg):
     a, b = svg.index("<!--DADOS-->") + len("<!--DADOS-->"), svg.index("<!--/DADOS-->")
     return svg[:a] + dados_svg + svg[b:]
 
 def main():
-    token = os.environ.get("GITHUB_TOKEN")
+    # JORNADA_TOKEN (token pessoal) inclui as contribuições privadas; sem ele, usa o token padrão da automação
+    token = os.environ.get("JORNADA_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not token:
-        sys.exit("Defina GITHUB_TOKEN.")
+        sys.exit("Defina JORNADA_TOKEN ou GITHUB_TOKEN.")
     hoje = datetime.now(timezone(timedelta(hours=-3))).date()        # horário de Brasília
     dias = buscar_dias(token)
     est = calcular(dias, hoje)
