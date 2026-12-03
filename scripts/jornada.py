@@ -112,6 +112,7 @@ def desenhar(dias, hoje, est):
             ano_total += n
             cls = "ff-Mono hoje" if dia == hoje else "ff-Mono"
             out.append(f'<text x="{x0 + w*passo:.1f}" y="{y0 + d*linha}" font-size="15" class="{cls}" fill="{COR[nv]}" text-anchor="middle">{esc(CHAR[nv])}</text>')
+    out.append(cobrinha(dias, hoje, inicio, x0, passo, y0, linha))
     legenda_x = 930
     out.append(texto(legenda_x - 158, 212, 17, "menos", "VT", SUAVE, "end", sombra=False))
     for i, ch in enumerate(CHAR):
@@ -120,6 +121,41 @@ def desenhar(dias, hoje, est):
     out.append(texto(70, 410, 19, f"{ano_total} contribuições no último ano", "VT", BR))
     out.append(texto(930, 410, 17, f"atualizado em {fmt(hoje)}", "VT", SUAVE, "end", sombra=False))
     return "".join(out)
+
+def cobrinha(dias, hoje, inicio, x0, passo, y0, linha, segundos_por_casa=0.09, tamanho=6):
+    """Cobrinha em ASCII que percorre o mapa em zigue-zague e come as casas com contribuição."""
+    casas = []
+    for w in range(53):
+        ordem = range(7) if w % 2 == 0 else range(6, -1, -1)
+        for d in ordem:
+            dia = inicio + timedelta(weeks=w, days=d)
+            if dia <= hoje:
+                casas.append((x0 + w * passo, y0 + d * linha - 5, dia))
+    if len(casas) < 2:
+        return ""
+    T = len(casas) * segundos_por_casa
+    caminho = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y, _ in casas)
+    out, css = [], []
+    # casas comidas: somem quando a cabeça passa e voltam no fim da volta
+    for i, (x, y, dia) in enumerate(casas):
+        n, nv = dias.get(dia, (0, 0))
+        if nv == 0:
+            continue
+        p = 100 * i / len(casas)
+        css.append(f"@keyframes cm{i}{{0%,{p:.2f}%{{opacity:1}}{p + .05:.2f}%,99.8%{{opacity:0}}100%{{opacity:1}}}}"
+                   f".cm{i}{{animation:cm{i} {T:.2f}s linear infinite}}")
+        out.append(f'<rect x="{x-7:.1f}" y="{y-8:.1f}" width="14" height="16" fill="#04241a" class="cm{i}"/>'
+                   f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono cm{i}" fill="{COR[nv]}" text-anchor="middle">{esc(CHAR[nv])}</text>')
+    # corpo: cada gomo segue a cabeça com um atraso de uma casa
+    gomos = [("O", "#eafff1")] + [("o", "#9ff5bd")] * (tamanho - 2) + [(".", "#3ccf7a")]
+    dt = T / len(casas)
+    for k in reversed(range(len(gomos))):
+        ch, cor = gomos[k]
+        inicio_s = -(T - k * dt) if k else 0
+        out.append(f'<g><rect x="-7" y="-9" width="14" height="17" rx="3" fill="#031c11"/>'
+                   f'<text x="0" y="6" font-size="21" class="ff-VT" fill="{cor}" text-anchor="middle">{ch}</text>'
+                   f'<animateMotion dur="{T:.2f}s" begin="{inicio_s:.2f}s" repeatCount="indefinite" path="{caminho}"/></g>')
+    return f'<style>{"".join(css)}</style>' + "".join(out)
 
 def aplicar(svg, dados_svg):
     a, b = svg.index("<!--DADOS-->") + len("<!--DADOS-->"), svg.index("<!--/DADOS-->")
