@@ -23,6 +23,7 @@ jobs:
         run: python3 scripts/jornada.py dist/jornada.svg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JORNADA_TOKEN: ${{ secrets.JORNADA_TOKEN }}   # opcional: token pessoal, para contar também as contribuições privadas
 
       - name: Publicar na branch jornada
         uses: crazy-max/ghaction-github-pages@v4
