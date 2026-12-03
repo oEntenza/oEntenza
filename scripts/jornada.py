@@ -110,6 +110,8 @@ def desenhar(dias, hoje, est):
                 continue
             n, nv = dias.get(dia, (0, 0))
             ano_total += n
+            if nv > 0:
+                continue                      # os bloquinhos com commit são desenhados pela cobrinha
             cls = "ff-Mono hoje" if dia == hoje else "ff-Mono"
             out.append(f'<text x="{x0 + w*passo:.1f}" y="{y0 + d*linha}" font-size="15" class="{cls}" fill="{COR[nv]}" text-anchor="middle">{esc(CHAR[nv])}</text>')
     out.append(cobrinha(dias, hoje, inicio, x0, passo, y0, linha))
@@ -122,53 +124,91 @@ def desenhar(dias, hoje, est):
     out.append(texto(930, 410, 17, f"atualizado em {fmt(hoje)}", "VT", SUAVE, "end", sombra=False))
     return "".join(out)
 
+def _caminho(inicio, destinos, corpo, cmin, cmax):
+    """Busca em largura do bloquinho `inicio` até qualquer um de `destinos`, sem passar pelo corpo."""
+    from collections import deque
+    bloqueado = set(corpo)
+    fila, veio = deque([inicio]), {inicio: None}
+    while fila:
+        atual = fila.popleft()
+        if atual in destinos:
+            passos = []
+            while atual != inicio:
+                passos.append(atual); atual = veio[atual]
+            return passos[::-1]
+        c, l = atual
+        for dc, dl in ((1, 0), (0, 1), (0, -1), (-1, 0)):
+            prox = (c + dc, l + dl)
+            if cmin <= prox[0] <= cmax and 0 <= prox[1] <= 6 and prox not in veio and prox not in bloqueado:
+                veio[prox] = atual; fila.append(prox)
+    return None
+
 def cobrinha(dias, hoje, inicio, x0, passo, y0, linha, segundos_por_casa=0.11, tamanho=6):
-    """Cobrinha em ASCII que entra pela esquerda, vai de commit em commit pelo mapa e come cada um."""
-    alvos = []
+    """Cobrinha em ASCII: entra pela esquerda, vai de commit em commit sem nunca passar
+    por cima do próprio corpo (como no jogo), come cada um e sai pela direita."""
+    alvos = {}
     for w in range(53):
         for d in range(7):
             dia = inicio + timedelta(weeks=w, days=d)
             if dia <= hoje and dias.get(dia, (0, 0))[1] > 0:
-                alvos.append((w, d, dia))
-    # caminho em passos de uma casa: anda na linha até a coluna do alvo e depois sobe/desce até ele
-    col, lin = -tamanho - 1, 3
-    pontos, comidos = [(col, lin)], []
-    for w, d, dia in alvos:
-        while col != w:
-            col += 1 if w > col else -1; pontos.append((col, lin))
-        while lin != d:
-            lin += 1 if d > lin else -1; pontos.append((col, lin))
-        comidos.append((len(pontos) - 1, w, d, dia))
-    for _ in range(53 - col + tamanho + 1):                   # sai pela direita
-        col += 1; pontos.append((col, lin))
+                alvos[(w, d)] = dia
+    cmin, cmax = -tamanho - 2, 53 + tamanho + 1
+    corpo = [(-1 - k, 3) for k in range(tamanho)]                 # cabeça primeiro, fora do mapa
+    pontos = list(reversed(corpo))                                # o caminho começa pela cauda
+    comidos, faltam = [], dict(alvos)
+
+    def andar(passos):
+        for p in passos:
+            corpo.insert(0, p); corpo.pop(); pontos.append(p)
+
+    while faltam:
+        # o corpo (menos a ponta da cauda, que sai do lugar no próximo passo) é obstáculo
+        trecho = _caminho(corpo[0], set(faltam), corpo[:-1], cmin, cmax)
+        if trecho is None:                                        # encurralada: segue o mais perto possível
+            trecho = _caminho(corpo[0], set(faltam), corpo[1:2], cmin, cmax)
+        andar(trecho)
+        alvo = corpo[0]
+        comidos.append((len(pontos) - 1, alvo, faltam.pop(alvo)))
+    saida = {(cmax, l) for l in range(7)}
+    andar(_caminho(corpo[0], saida, corpo[:-1], cmin, cmax) or [])
+    andar([(corpo[0][0] + 1 + k, corpo[0][1]) for k in range(tamanho)])   # some de vez pela direita
+
     xy = [(x0 + c * passo, y0 + l * linha - 5) for c, l in pontos]
-    # tempo proporcional à distância, para a velocidade ficar constante
-    dist = [0.0]
+    N = len(xy) - 1
+    T = N * segundos_por_casa
+    # comprimento acumulado do caminho em cada bloquinho, para cada passo durar o mesmo tempo
+    acum = [0.0]
     for (a, b), (c, d_) in zip(xy, xy[1:]):
-        dist.append(dist[-1] + abs(c - a) + abs(d_ - b))
-    total = dist[-1] or 1
-    T = (len(pontos) - 1) * segundos_por_casa
+        acum.append(acum[-1] + abs(c - a) + abs(d_ - b))
+    total = acum[-1] or 1
+    key_points = ";".join(f"{v/total:.5f}" for v in acum)
+    key_times = ";".join(f"{i/N:.5f}" for i in range(N + 1))
     caminho = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in xy)
     out, css = [], []
-    for i, (idx, w, d, dia) in enumerate(comidos):
-        n, nv = dias[dia]
-        p = 100 * dist[idx] / total
+    for i, (idx, (w, d), dia) in enumerate(comidos):
+        p = 100 * idx / N
         x, y = xy[idx]
-        # depois que a cabeça passa, uma "tampa" com o ponto vazio cobre a casa até o fim da volta
-        css.append(f"@keyframes cm{i}{{0%,{p:.2f}%{{opacity:0}}{min(p + .05, 99.7):.2f}%,99.8%{{opacity:1}}100%{{opacity:0}}}}"
-                   f".cm{i}{{opacity:0;animation:cm{i} {T:.2f}s linear infinite}}")
-        out.append(f'<g class="cm{i}"><rect x="{x-7:.1f}" y="{y-9:.1f}" width="14" height="17" fill="#052a1b"/>'
-                   f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono" fill="{COR[0]}" text-anchor="middle">{esc(CHAR[0])}</text></g>')
+        nv = dias[dia][1]
+        # o commit aparece até a cabeça passar; depois fica só o ponto vazio até o fim da volta
+        a1, a2 = f"{p:.2f}", f"{min(p + .05, 99.7):.2f}"
+        css.append(f"@keyframes cv{i}{{0%,{a1}%{{opacity:1}}{a2}%,99.8%{{opacity:0}}100%{{opacity:1}}}}"
+                   f"@keyframes cp{i}{{0%,{a1}%{{opacity:0}}{a2}%,99.8%{{opacity:1}}100%{{opacity:0}}}}"
+                   f".cv{i}{{animation:cv{i} {T:.2f}s linear infinite}}.cp{i}{{opacity:0;animation:cp{i} {T:.2f}s linear infinite}}")
+        hoje_cls = " hoje" if dia == hoje else ""
+        out.append(f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono cv{i}{hoje_cls}" fill="{COR[nv]}" text-anchor="middle">{esc(CHAR[nv])}</text>'
+                   f'<text x="{x:.1f}" y="{y+5:.1f}" font-size="15" class="ff-Mono cp{i}" fill="{COR[0]}" text-anchor="middle">{esc(CHAR[0])}</text>')
     gomos = [("O", "#eafff1")] + [("o", "#9ff5bd")] * (tamanho - 2) + [(".", "#3ccf7a")]
-    dt = T / (len(pontos) - 1)
+    dt = T / N
     clip = '<clipPath id="trilha"><rect x="60" y="246" width="880" height="134"/></clipPath>'
-    corpo = []
+    corpo_svg = []
     for k in reversed(range(len(gomos))):
         ch, cor = gomos[k]
-        corpo.append(f'<g><rect x="-7" y="-9" width="14" height="17" rx="3" fill="#031c11"/>'
-                     f'<text x="0" y="6" font-size="21" class="ff-VT" fill="{cor}" text-anchor="middle">{ch}</text>'
-                     f'<animateMotion dur="{T:.2f}s" begin="{-(T - k * dt) if k else 0:.2f}s" repeatCount="indefinite" path="{caminho}"/></g>')
-    return f'<style>{"".join(css)}</style>{clip}' + "".join(out) + f'<g clip-path="url(#trilha)">{"".join(corpo)}</g>'
+        # o gomo k fica exatamente k bloquinhos atrás da cabeça
+        corpo_svg.append(f'<g><rect x="-7" y="-9" width="14" height="17" rx="3" fill="#031c11"/>'
+                         f'<text x="0" y="6" font-size="21" class="ff-VT" fill="{cor}" text-anchor="middle">{ch}</text>'
+                         f'<animateMotion dur="{T:.2f}s" begin="{-(T - k * dt) if k else 0:.3f}s" repeatCount="indefinite" '
+                         f'calcMode="linear" keyPoints="{key_points}" keyTimes="{key_times}" path="{caminho}"/></g>')
+    return f'<style>{"".join(css)}</style>{clip}' + "".join(out) + f'<g clip-path="url(#trilha)">{"".join(corpo_svg)}</g>'
 
 def aplicar(svg, dados_svg):
     a, b = svg.index("<!--DADOS-->") + len("<!--DADOS-->"), svg.index("<!--/DADOS-->")
