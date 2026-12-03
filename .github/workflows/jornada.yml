@@ -1,0 +1,33 @@
+name: Atualizar registro da jornada
+
+# Busca as contribuições no GitHub e redesenha a janela "Registro da jornada".
+# O resultado vai para a branch "jornada", para não gerar commits diários na main.
+on:
+  schedule:
+    - cron: "17 4 * * *"     # todo dia, 01:17 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  jornada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Desenhar a jornada
+        run: python3 scripts/jornada.py dist/jornada.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar na branch jornada
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: jornada
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
