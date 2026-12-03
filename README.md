@@ -8,7 +8,7 @@
 
 Oi! Sou o Victor, dev full stack e sócio da [JOTA5](https://jota5.com.br), parceira GoTo em Santos. Lá eu construo o **[JOTA5 Chat](https://jota5.com.br/jota5chat/)**, nossa plataforma de atendimento omnichannel, do banco de dados à tela do atendente. Estudo Análise e Desenvolvimento de Sistemas na FATEC Rubens Lara e gosto de transformar processo bagunçado em sistema que funciona.
 
-<h3>▸ Quests ativas</h3>
+<h3>▸ Projetos </h3>
 
 <a href="https://jota5.com.br/jota5chat/"><img src="assets/missao-principal.svg" alt="Missão principal: JOTA5 Chat" width="100%"></a>
 
